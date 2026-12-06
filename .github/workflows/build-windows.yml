@@ -1,0 +1,36 @@
+
+name: Build CURSE OF THE DARK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build game
+        run: cmake --build build --config Release --parallel
+
+      - name: Package game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "build/Release/curse_of_the_dark.exe" "dist/"
+          Copy-Item "README.md" "dist/README.txt"
+          Compress-Archive -Path "dist/*" -DestinationPath "CURSE_OF_THE_DARK.zip" -Force
+
+      - name: Upload game
+        uses: actions/upload-artifact@v4
+        with:
+          name: CURSE-OF-THE-DARK-Windows
+          path: CURSE_OF_THE_DARK.zip
